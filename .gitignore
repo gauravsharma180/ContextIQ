@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# logs
+*.log
+
+# data (original PDFs, model cache)
+backend/data/
+
+# node
+node_modules/
+frontend/dist/

@@ -1,0 +1,7 @@
+[
+  {"question": "How does checkout avoid duplicate orders?", "filename": "FoodFlow_Architecture.pdf", "page": 2},
+  {"question": "What stops a customer being charged twice when they retry?", "filename": "FoodFlow_Architecture.pdf", "page": 2},
+  {"question": "How are riders assigned to orders?", "filename": "FoodFlow_Architecture.pdf", "page": 3},
+  {"question": "Where does the order service publish events?", "filename": "FoodFlow_Architecture.pdf", "page": 1},
+  {"question": "What is the capital of Peru?", "filename": null}
+]

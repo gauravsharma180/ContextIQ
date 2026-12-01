@@ -1,0 +1,55 @@
+# ContextIQ: three containers on one private network.
+#   db        Postgres + pgvector. NOT reachable from your machine, only from backend.
+#   backend   FastAPI on 127.0.0.1:8000 (API docs at /docs)
+#   frontend  nginx serving the React app on 127.0.0.1:8080, forwarding /api to backend
+#
+# Secrets come from ./.env (copy .env.example) and ./backend/.env.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: contextiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the .env file next to docker-compose.yml}
+      POSTGRES_DB: contextiq
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # survives restarts and rebuilds
+    # No "ports:" on purpose: the database is only reachable inside Docker's network.
+    # To inspect it with a GUI tool, temporarily add:  ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contextiq -d contextiq"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # Overrides whatever backend/.env says, so the app always uses the db container.
+      DATABASE_URL: postgresql+psycopg://contextiq:${POSTGRES_PASSWORD}@db:5432/contextiq
+      UPLOAD_DIR: /app/data/uploads
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    volumes:
+      - uploads:/app/data/uploads         # original PDFs
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"             # only this computer can reach it
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pgdata:
+  uploads:

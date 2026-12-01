@@ -1,0 +1,7 @@
+[run]
+source = app
+
+[report]
+precision = 1
+show_missing = true
+skip_covered = false

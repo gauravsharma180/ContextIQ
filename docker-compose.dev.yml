@@ -1,0 +1,9 @@
+# Local development: publish the database so a backend or test run on your machine
+# can reach it. Used on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait db
+# Port 5433 avoids clashing with a PostgreSQL already installed on 5432.
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"   # only this computer can reach it
